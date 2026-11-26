@@ -16,3 +16,6 @@ Remaining material differences (P2 against exact source parity): real-time video
 Final result: blocked
 
 Blocker: full original feature/data parity remains incomplete. Current build is a functional independent review version; core map flows passed, but it must not be represented as a one-to-one finished clone.
+
+## 2026/11/26 樂居資料補充
+收集61個不重複社區基本資料，以完整門牌或原有樂居網址唯一對應50個地圖社區。11個未能唯一對應，保留未套入；不依相似名稱猜測。樓高僅顯示社區資料，不套用至各棟3D高度。原有成交來源維持內政部。
