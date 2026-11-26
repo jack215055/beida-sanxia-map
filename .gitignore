@@ -1,0 +1,7 @@
+/*.osm
+/*.csv
+/osm.json
+/buildings.json
+/dist/
+*.tar.gz
+__pycache__/
