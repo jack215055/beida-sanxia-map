@@ -5,3 +5,9 @@
 /dist/
 *.tar.gz
 __pycache__/
+
+/legacy-update.txt
+/work_restyle.py
+/*-desktop.jpg
+/*-mobile.jpg
+/basemap-source.json
