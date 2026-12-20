@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="46" height="46"><circle class="disc" cx="24" cy="24" r="22.5"></circle><circle class="ring" cx="24" cy="24" r="19"></circle>
+        <path class="ln" d="M15.5 23.5 L24 16 L32.5 23.5 M18.5 21.2 V32 H22.3 V27 H25.7 V32 H29.5 V21.2"></path><style>.disc{fill:#fff;stroke:#d5d8dc;stroke-width:1.2}.ring{fill:none;stroke:#3c4650;stroke-width:1.8}.ln{fill:none;stroke:#3c4650;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.dot{fill:#3c4650}</style></svg>

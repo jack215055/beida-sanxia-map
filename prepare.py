@@ -103,7 +103,7 @@ for row in [r for fn in ['transactions.csv']+glob.glob('sales-*.csv') for r in c
  area=float(row['建物移轉總面積平方公尺'] or 0);price=float(row['總價元'] or 0);park=float(row['車位總價元'] or 0);pa=float(row['車位移轉總面積平方公尺'] or 0);unit=float(row['單價元平方公尺'] or 0)*3.305785/10000
  if area<=0 or unit<=0 or not (121.356<=p[0]<=121.390 and 24.926<=p[1]<=24.956):continue
  note=row['備註'];special=bool(re.search('親友|特殊關係|含增建|未登記|部分持分',note))
- d={'id':row['編號'],'address':a,'date':row['交易年月日'],'price':round(price/10000,1),'unit':round(unit,2),'area':round(area/3.305785,2),'parking':round(park/10000,1),'parkingArea':round(pa/3.305785,2),'rooms':row['建物現況格局-房'],'floor':row['移轉層次'],'note':note,'special':special,'use':row['主要用途'],'residential':row['主要用途']=='住家用','community':comm['properties']['id'] if comm else '', 'communityName':comm['properties']['name'] if comm else '未對應社區','built':row['建築完成年月']}
+ d={'id':row['編號'],'address':a,'date':row['交易年月日'],'price':round(price/10000,1),'unit':round(unit,2),'area':round(area/3.305785,2),'parking':round(park/10000,1),'parkingArea':round(pa/3.305785,2),'rooms':row['建物現況格局-房'],'floor':row['移轉層次'],'totalFloors':row['總樓層數'] if re.search(r'建物0*1(?:車位|$)',row['交易筆棟數']) else '','note':note,'special':special,'use':row['主要用途'],'residential':row['主要用途']=='住家用','community':comm['properties']['id'] if comm else '', 'communityName':comm['properties']['name'] if comm else '未對應社區','built':row['建築完成年月']}
  transactions.append({'type':'Feature','geometry':{'type':'Point','coordinates':p},'properties':d})
 for f in communities:
  d=f['properties'];ts=[t['properties'] for t in transactions if t['properties']['community']==d['id'] and not t['properties']['special'] and t['properties']['residential']]
