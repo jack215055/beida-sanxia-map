@@ -337,15 +337,16 @@ function applyFilters(){
       else diffHtml=`<span class="item-diff high">開價高於社區均價 ${d} 萬/坪（均 ${x.med.median}）</span>`;
     }
     const sellers=Array.isArray(x.sellers)&&x.sellers.length?x.sellers:[{src:x.src||'Foundi',p:x.p,fs:x.fs}];
-    const chgDiff=x.chg&&x.chg.diff?Math.round(Number(x.chg.diff)/10000):0;
-    const chgHtml=chgDiff?`<span class="chg-tag ${chgDiff<0?'drop':'rise'}">${chgDiff<0?`↓降價 ${Math.abs(chgDiff)}萬`:`↑調漲 ${chgDiff}萬`}</span>`:'';
+    const chgDiff=x.chg&&x.chg.diff?Math.round(Number(x.chg.diff)):0;
+    const chgRange=x.chg&&x.chg.high&&x.chg.low&&x.chg.high!==x.chg.low?`（${x.chg.high}→${x.chg.low}萬）`:'';
+    const chgHtml=chgDiff?`<span class="chg-tag ${chgDiff<0?'drop':'rise'}">${chgDiff<0?`↓降價 ${Math.abs(chgDiff)}萬`:`↑調漲 ${chgDiff}萬`}${chgRange}</span>`:'';
     const fsDate=x.fs||sellers.map(s=>s.fs).filter(Boolean).sort()[0]||'';
+    const afsNote=x.afs?`（歷史首刊 ${esc(x.afs)}）`:'';
     const sellersHtml=`<div class="sellers-box">
-      <div class="sellers-head"><span>有誰在賣（${sellers.length}家）</span>${fsDate?`<span>首刊 ${esc(fsDate)}</span>`:''}${chgHtml}</div>
+      <div class="sellers-head"><span>有誰在賣（${sellers.length}組）</span>${fsDate?`<span>本次開賣 ${esc(fsDate)}${afsNote}</span>`:''}${chgHtml}</div>
       <div class="sellers-list">${sellers.map(s=>{
-        const label=s.st?(s.src&&!s.st.includes(s.src)?`${s.src}·${s.st}`:s.st):(s.src||'平台');
-        const hist=Array.isArray(s.hist)&&s.hist.length>1?` (${Math.round((s.hist[0].total_price||0)/10000)}→${Math.round((s.hist[s.hist.length-1].total_price||0)/10000)}萬)`:'';
-        return `<span class="seller-chip"><b>${esc(label)}</b> ${s.p?`${Number(s.p).toLocaleString()}萬`:''}${s.fs?` · ${esc(s.fs)}`:''}${esc(hist)}</span>`;
+        const label=s.st?(s.src&&!s.st.includes(s.src)?`${s.st} (${s.src})`:s.st):(s.src||'平台');
+        return `<span class="seller-chip"><b>${esc(label)}</b> ${s.p?`${Number(s.p).toLocaleString()}萬`:''}${s.fs&&s.fs!==fsDate?` · ${esc(s.fs)}`:''}</span>`;
       }).join('')}</div>
     </div>`;
     return `<article class="item-card">
