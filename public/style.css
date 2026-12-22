@@ -284,3 +284,6 @@ footer{bottom:32px}
 
 .sidebar-action-btn{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;padding:9px 10px;border-radius:8px;background:#9c5f38;color:#fff!important;font-size:12px;font-weight:700;text-decoration:none!important;box-shadow:0 2px 6px rgba(156,95,56,.22)}
 .sidebar-action-btn:hover{background:#854f2d}
+.popup-actions{flex-wrap:wrap;gap:6px}
+.popup-report{display:inline-flex;align-items:center;padding:5px 9px;border-radius:5px;background:#9c5f38;color:#fff!important;font-size:12px;font-weight:600;text-decoration:none!important}
+.popup-report:hover{background:#854f2d}
