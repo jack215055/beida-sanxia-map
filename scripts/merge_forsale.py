@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge Foundi active listings JSON into public/for-sale.json."""
+"""Merge Foundi active listings JSON into public/for-sale.json (deduplicated per unit)."""
 import datetime
 import json
 import re
@@ -29,25 +29,80 @@ def num_of(s):
     return float(m.group(1).replace(",", "")) if m else None
 
 
+def unit_key(cid: str, item: dict):
+    if item.get("id"):
+        return ("id", cid, str(item["id"]))
+    fl = re.sub(r"\s+", "", str(item.get("fl") or item.get("floor") or ""))
+    tp = round(float(item.get("tp") or num_of(item.get("totalPing")) or 0), 1)
+    mp = round(float(item.get("mp") or num_of(item.get("mainPing")) or 0), 1)
+    rm = re.sub(r"\s+", "", str(item.get("rm") or item.get("rooms") or ""))
+    return ("spec", cid, fl, tp, mp, rm)
+
+
+def group_items(items_with_cid):
+    grouped = defaultdict(list)
+    for cid, item in items_with_cid:
+        grouped[unit_key(cid, item)].append((cid, item))
+
+    by_com = defaultdict(list)
+    total_units = 0
+    for _, entries in grouped.items():
+        cid = entries[0][0]
+        base = dict(entries[0][1])
+        sellers = []
+        seen_seller = set()
+        for _, it in entries:
+            if isinstance(it.get("sellers"), list) and it["sellers"]:
+                for s in it["sellers"]:
+                    sk = (s.get("src", ""), s.get("st", ""), s.get("p"))
+                    if sk in seen_seller:
+                        continue
+                    seen_seller.add(sk)
+                    sellers.append({k: v for k, v in s.items() if v not in (None, "", [])})
+            else:
+                sk = (it.get("src", ""), it.get("st", ""), it.get("p"))
+                if sk in seen_seller:
+                    continue
+                seen_seller.add(sk)
+                seller = {"src": it.get("src", ""), "p": it.get("p")}
+                if it.get("st"):
+                    seller["st"] = it["st"]
+                if it.get("fs"):
+                    seller["fs"] = it["fs"]
+                sellers.append(seller)
+        sellers.sort(key=lambda s: (s.get("p") or 9e9, s.get("src", "")))
+        prices = [s["p"] for s in sellers if s.get("p")]
+        if prices:
+            base["p"] = min(prices)
+        if len(sellers) > 1 or any(s.get("st") or s.get("fs") for s in sellers):
+            base["sellers"] = sellers
+        if len(sellers) > 1:
+            base["cnt"] = f"{len(sellers)}筆"
+        by_com[cid].append(base)
+        total_units += 1
+    return dict(by_com), total_units
+
+
 def main():
     if len(sys.argv) < 2:
-        print("Usage: merge_forsale.py <raw_listings.json>")
+        print("Usage: merge_forsale.py <raw_listings.json | --dedup-existing>")
         sys.exit(1)
+
+    if sys.argv[1] == "--dedup-existing":
+        existing = json.loads((ROOT / "for-sale.json").read_text("utf-8"))
+        flat = [(cid, it) for cid, lst in existing.get("byCommunity", {}).items() for it in lst]
+        by_com, total_units = group_items(flat)
+        out = {
+            "updated": existing.get("updated") or datetime.datetime.now().strftime("%Y-%m-%d"),
+            "totalMatched": total_units,
+            "byCommunity": by_com,
+        }
+        (ROOT / "for-sale.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
+        print(f"Deduplicated for-sale.json: {len(flat)} -> {total_units} unique units across {len(by_com)} communities")
+        return
+
     raw_input = json.loads(Path(sys.argv[1]).read_text("utf-8"))
     rows = raw_input if isinstance(raw_input, list) else raw_input.get("rows", [])
-
-    # Keep Sanxia + Shulin-side Beida roads, deduplicate
-    seen = set()
-    dedup = []
-    for r in rows:
-        rd = r.get("road", "")
-        if rd.startswith("新北市 樹林區 ") and not any(rd.endswith(" " + s) for s in SHULIN_BEIDA_ROADS):
-            continue
-        key = (rd, r.get("community"), r.get("title"), r.get("price"), r.get("floor"), r.get("totalPing"))
-        if key in seen:
-            continue
-        seen.add(key)
-        dedup.append(r)
 
     beida = json.loads((ROOT / "communities.json").read_text("utf-8"))["features"]
     old = json.loads((ROOT / "old-communities.json").read_text("utf-8"))["features"]
@@ -66,9 +121,11 @@ def main():
                 name_to_id[k] = cid
         all_coms.append((cid, norm_name(p.get("lejuName") or p.get("name"))))
 
-    by_com = defaultdict(list)
-    matched = 0
-    for r in dedup:
+    matched_items = []
+    for r in rows:
+        rd = r.get("road", "")
+        if rd.startswith("新北市 樹林區 ") and not any(rd.endswith(" " + s) for s in SHULIN_BEIDA_ROADS):
+            continue
         cn = norm_name(r.get("community"))
         if not cn:
             continue
@@ -81,8 +138,7 @@ def main():
                     break
         if not cid:
             continue
-        matched += 1
-        by_com[cid].append({
+        item = {
             "t": r.get("title", ""),
             "p": num_of(r.get("price")),
             "u": num_of(r.get("unit")),
@@ -94,13 +150,32 @@ def main():
             "src": r.get("source", ""),
             "cnt": r.get("count", ""),
             "pk": bool(r.get("hasParking")),
-            "rd": r.get("road", ""),
-        })
+            "rd": rd,
+        }
+        if r.get("id"):
+            item["id"] = r["id"]
+        if r.get("firstSeen"):
+            item["fs"] = str(r["firstSeen"])[:10]
+        if r.get("latestPriceChange"):
+            item["chg"] = r["latestPriceChange"]
+        if isinstance(r.get("sellers"), list) and r["sellers"]:
+            item["sellers"] = [
+                {
+                    "src": s.get("src", ""),
+                    "st": s.get("store", ""),
+                    "p": num_of(s.get("price")),
+                    "fs": str(s.get("firstSeen", ""))[:10],
+                    "hist": s.get("history") or [],
+                }
+                for s in r["sellers"]
+            ]
+        matched_items.append((cid, item))
 
+    by_com, total_units = group_items(matched_items)
     today = datetime.datetime.now().strftime("%Y-%m-%d")
-    out = {"updated": today, "totalMatched": matched, "byCommunity": dict(by_com)}
+    out = {"updated": today, "totalMatched": total_units, "byCommunity": by_com}
     (ROOT / "for-sale.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
-    print(f"Updated for-sale.json ({today}): {matched} listings across {len(by_com)} communities")
+    print(f"Updated for-sale.json ({today}): {total_units} unique units across {len(by_com)} communities")
 
 
 if __name__ == "__main__":

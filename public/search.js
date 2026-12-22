@@ -96,7 +96,7 @@ async function boot(){
   const [c1,c2,fs,tx]=await Promise.all([
     fetch('communities.json?v=20261203-libao1').then(r=>r.json()),
     fetch('old-communities.json?v=20261203-libao1').then(r=>r.json()),
-    fetch('for-sale.json?v=20261214-forsale1').then(r=>r.json()),
+    fetch('for-sale.json?v=20261222-dedup1').then(r=>r.json()),
     fetch('transactions.json?v=20261221-auto1').then(r=>r.json()),
   ]);
   const comMap=new Map();
@@ -132,7 +132,7 @@ async function boot(){
     }
   }
   allItems=items;
-  $('#dataMeta').textContent=`目前收錄 ${items.length.toLocaleString()} 筆在架待售（橫跨 ${Object.keys(fs.byCommunity||{}).length} 個社區）· 更新：${fs.updated||'近期'}`;
+  $('#dataMeta').textContent=`目前收錄 ${items.length.toLocaleString()} 戶在架待售（已合併同戶重複物件 · 橫跨 ${Object.keys(fs.byCommunity||{}).length} 個社區）· 更新：${fs.updated||'近期'}`;
   readUrlParams();
   bindEvents();
   applyFilters();
@@ -336,6 +336,18 @@ function applyFilters(){
       if(d<=0)diffHtml=`<span class="item-diff good">開價低於社區均價 ${Math.abs(d)} 萬/坪（均 ${x.med.median}）</span>`;
       else diffHtml=`<span class="item-diff high">開價高於社區均價 ${d} 萬/坪（均 ${x.med.median}）</span>`;
     }
+    const sellers=Array.isArray(x.sellers)&&x.sellers.length?x.sellers:[{src:x.src||'Foundi',p:x.p,fs:x.fs}];
+    const chgDiff=x.chg&&x.chg.diff?Math.round(Number(x.chg.diff)/10000):0;
+    const chgHtml=chgDiff?`<span class="chg-tag ${chgDiff<0?'drop':'rise'}">${chgDiff<0?`↓降價 ${Math.abs(chgDiff)}萬`:`↑調漲 ${chgDiff}萬`}</span>`:'';
+    const fsDate=x.fs||sellers.map(s=>s.fs).filter(Boolean).sort()[0]||'';
+    const sellersHtml=`<div class="sellers-box">
+      <div class="sellers-head"><span>有誰在賣（${sellers.length}家）</span>${fsDate?`<span>首刊 ${esc(fsDate)}</span>`:''}${chgHtml}</div>
+      <div class="sellers-list">${sellers.map(s=>{
+        const label=s.st?(s.src&&!s.st.includes(s.src)?`${s.src}·${s.st}`:s.st):(s.src||'平台');
+        const hist=Array.isArray(s.hist)&&s.hist.length>1?` (${Math.round((s.hist[0].total_price||0)/10000)}→${Math.round((s.hist[s.hist.length-1].total_price||0)/10000)}萬)`:'';
+        return `<span class="seller-chip"><b>${esc(label)}</b> ${s.p?`${Number(s.p).toLocaleString()}萬`:''}${s.fs?` · ${esc(s.fs)}`:''}${esc(hist)}</span>`;
+      }).join('')}</div>
+    </div>`;
     return `<article class="item-card">
       <div class="item-com-row">
         <span class="item-com">${esc(x.comName)}</span>
@@ -353,11 +365,12 @@ function applyFilters(){
         <span>總坪：${x.tp?`${x.tp} 坪`:'—'}</span>
         <span>主建：${x.mp?`${x.mp} 坪`:'—'}</span>
         <span>車位：${x.pk?'含車位':'無車位'}</span>
-        <span>來源：${esc(x.src||'Foundi')} ${esc(x.cnt||'')}</span>
+        <span>同戶刊登：${sellers.length} 家${x.cnt&&sellers.length===1?`（${esc(x.cnt)}）`:''}</span>
       </div>
+      ${sellersHtml}
       <div class="item-road">${esc(x.rd||'')}${x.ty?` · ${esc(x.ty)}`:''}</div>
       <div class="item-actions">
-        <a class="btn btn-primary btn-sm" href="community.html?id=${encodeURIComponent(x.cid)}#forSaleSection" target="_blank" rel="noopener">社區獨立分析 ↗</a>
+        <a class="btn btn-primary btn-sm" href="community.html?id=${encodeURIComponent(x.cid)}#forSaleHost" target="_blank" rel="noopener">社區獨立分析 ↗</a>
         <a class="btn btn-outline btn-sm" href="index.html?community=${encodeURIComponent(x.cid)}">地圖位置</a>
       </div>
     </article>`;

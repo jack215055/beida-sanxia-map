@@ -16,7 +16,7 @@ async function boot(){
     ['communities','communities.json?v=20261203-libao1'],
     ['old','old-communities.json?v=20261203-libao1'],
     ['transactions','transactions.json?v=20261221-auto1'],
-    ['forSale','for-sale.json?v=20261214-forsale1'],
+    ['forSale','for-sale.json?v=20261222-dedup1'],
     ['doorAreas','door-areas.json?v=20261203-doorareas1'],
     ['foundiDoors','foundi-door-areas.json?v=20261203-foundi2'],
     ['pois','pois.json?v=20261127-rates1'],
@@ -319,7 +319,12 @@ function renderForSaleBlock(list){
     const filtered=curRoom==='all'?list:list.filter(x=>bucketOf(x)===curRoom);
     grid.innerHTML=filtered.map(x=>{
       const meta=[x.rm,x.fl,x.tp?`總${x.tp}坪`:'',x.mp?`主${x.mp}坪`:'',x.pk?'含車位':''].filter(Boolean).join(' · ');
-      return `<div class="sale-card"><div class="sale-top"><strong>${esc(x.t||'待售物件')}</strong>${x.src?`<span class="badge">${esc(x.src)}${x.cnt?` · ${esc(x.cnt)}`:''}</span>`:''}</div><div class="sale-meta">${esc(meta)}</div><div class="sale-bottom"><div class="sale-price">${x.p?`${Number(x.p).toLocaleString()} 萬`:'開價洽詢'}<small>${x.u?`${x.u} 萬/坪`:''}</small></div>${x.p?`<button type="button" class="btn btn-outline btn-sm" data-fill-price="${Math.round(x.p)}">帶入試算 →</button>`:''}</div></div>`;
+      const sellers=Array.isArray(x.sellers)&&x.sellers.length?x.sellers:[{src:x.src||'Foundi',p:x.p,fs:x.fs}];
+      const chgDiff=x.chg&&x.chg.diff?Math.round(Number(x.chg.diff)/10000):0;
+      const chgHtml=chgDiff?`<span class="chg-tag ${chgDiff<0?'drop':'rise'}">${chgDiff<0?`↓降價 ${Math.abs(chgDiff)}萬`:`↑調漲 ${chgDiff}萬`}</span>`:'';
+      const fsDate=x.fs||sellers.map(s=>s.fs).filter(Boolean).sort()[0]||'';
+      const sellersHtml=`<div class="sellers-box"><div class="sellers-head"><span>有誰在賣（${sellers.length}家）</span>${fsDate?`<span>首刊 ${esc(fsDate)}</span>`:''}${chgHtml}</div><div class="sellers-list">${sellers.map(s=>{const label=s.st?(s.src&&!s.st.includes(s.src)?`${s.src}·${s.st}`:s.st):(s.src||'平台');const hist=Array.isArray(s.hist)&&s.hist.length>1?` (${Math.round((s.hist[0].total_price||0)/10000)}→${Math.round((s.hist[s.hist.length-1].total_price||0)/10000)}萬)`:'';return `<span class="seller-chip"><b>${esc(label)}</b> ${s.p?`${Number(s.p).toLocaleString()}萬`:''}${s.fs?` · ${esc(s.fs)}`:''}${esc(hist)}</span>`}).join('')}</div></div>`;
+      return `<div class="sale-card"><div class="sale-top"><strong>${esc(x.t||'待售物件')}</strong><span class="badge">${sellers.length>1?`已合併 ${sellers.length} 家`:`${esc(x.src||'Foundi')}${x.cnt?` · ${esc(x.cnt)}`:''}`}</span></div><div class="sale-meta">${esc(meta)}</div>${sellersHtml}<div class="sale-bottom"><div class="sale-price">${x.p?`${Number(x.p).toLocaleString()} 萬`:'開價洽詢'}<small>${x.u?`${x.u} 萬/坪`:''}</small></div>${x.p?`<button type="button" class="btn btn-outline btn-sm" data-fill-price="${Math.round(x.p)}">帶入試算 →</button>`:''}</div></div>`;
     }).join('');
     grid.querySelectorAll('[data-fill-price]').forEach(btn=>btn.onclick=()=>{
       $('#cPrice').value=btn.dataset.fillPrice;

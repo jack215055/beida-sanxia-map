@@ -71,3 +71,12 @@ a:hover{text-decoration:underline}
   .f-row,.f-sub{grid-template-columns:1fr;gap:6px}
   .results-grid{grid-template-columns:1fr}
 }
+
+.sellers-box{background:#faf8f2;border:1px solid #eae5d8;border-radius:8px;padding:7px 9px;font-size:11px}
+.sellers-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#5c6670;font-weight:700;margin-bottom:5px}
+.sellers-list{display:flex;flex-wrap:wrap;gap:4px}
+.seller-chip{background:#fff;border:1px solid #ded8ca;border-radius:6px;padding:2px 7px;color:#334155}
+.seller-chip b{color:#8f5834}
+.chg-tag{padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700}
+.chg-tag.drop{background:#dcfce7;color:#15803d}
+.chg-tag.rise{background:#fef3c7;color:#b45309}

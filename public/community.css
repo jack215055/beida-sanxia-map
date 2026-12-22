@@ -79,3 +79,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .calc-grid,.sale-grid,.door-grid,.facts-grid{grid-template-columns:1fr}
   .hero h1{font-size:22px}
 }
+
+.sellers-box{background:#f3f7f6;border:1px solid #d9e6e3;border-radius:8px;padding:6px 8px;font-size:11px;margin:2px 0}
+.sellers-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#475569;font-weight:700;margin-bottom:4px}
+.sellers-list{display:flex;flex-wrap:wrap;gap:4px}
+.seller-chip{background:#fff;border:1px solid #d5e2df;border-radius:6px;padding:2px 7px;color:#334155}
+.seller-chip b{color:#0f766e}
+.chg-tag{padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700}
+.chg-tag.drop{background:#dcfce7;color:#15803d}
+.chg-tag.rise{background:#fef3c7;color:#b45309}
