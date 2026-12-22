@@ -275,3 +275,9 @@ footer{bottom:32px}
 .forsale-item-meta{color:#52606d;font-size:11px;margin-bottom:4px}
 .forsale-item-price{display:flex;justify-content:space-between;font-weight:700;color:#0f766e;font-size:13px}
 .forsale-item-price small{font-weight:500;color:#475569;font-size:11px}
+.detail-report-actions{display:flex;gap:8px;margin:8px 0 10px;flex-wrap:wrap}
+.btn-report,.btn-copy-link{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:600;text-decoration:none}
+.btn-report{background:#9c5f38;color:#fff;border:1px solid #9c5f38}
+.btn-report:hover{background:#854f2d}
+.btn-copy-link{background:#f7f5f0;color:#3d4852;border:1px solid #d7d2c6}
+.btn-copy-link:hover{background:#eeeae0}
