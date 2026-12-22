@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>買方找案篩選｜三峽・北大特區｜好好說</title>
+  <link rel="stylesheet" href="search.css?v=20261222-search1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand-row">
+        <img src="icon-house.svg" alt="">
+        <span>好好說｜羅泳畯 · 買方找案篩選</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-outline" href="index.html">← 回互動地圖</a>
+        <a class="btn btn-outline" href="community.html">社區獨立分析</a>
+        <button type="button" id="copyFilterUrl" class="btn btn-primary">複製篩選連結</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap page-main">
+    <section class="filter-card" aria-label="買方篩選條件">
+      <div class="filter-head">
+        <div>
+          <h1>三峽・北大在架待售篩選</h1>
+          <p class="sub" id="dataMeta">載入在售案源與社區實價資料中…</p>
+        </div>
+        <button type="button" id="resetFilters" class="btn btn-outline btn-sm">重設全部條件</button>
+      </div>
+
+      <div class="search-row">
+        <input id="qInput" type="search" placeholder="搜尋社區名稱、路名（如：學勤路、大義路）、建商（如：遠雄、皇翔）或案名關鍵字" aria-label="搜尋關鍵字">
+      </div>
+
+      <div class="filter-grid">
+        <div class="f-row">
+          <label class="f-label">區域商圈</label>
+          <div class="pill-group" id="areaGroup">
+            <button type="button" class="pill active" data-val="">不限</button>
+            <button type="button" class="pill" data-val="beida-sx">北大特區（三峽）</button>
+            <button type="button" class="pill" data-val="beida-sl">北大特區（樹林）</button>
+            <button type="button" class="pill" data-val="sanxia-other">三峽舊市區／其他</button>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <label class="f-label">房數格局 <small>（可複選）</small></label>
+          <div class="pill-group" id="roomGroup">
+            <button type="button" class="pill active" data-val="">不限</button>
+            <button type="button" class="pill" data-val="1">1房／套房</button>
+            <button type="button" class="pill" data-val="2">2房</button>
+            <button type="button" class="pill" data-val="3">3房</button>
+            <button type="button" class="pill" data-val="4">4房</button>
+            <button type="button" class="pill" data-val="5">5房以上</button>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <label class="f-label">總價（萬）</label>
+          <div class="f-controls">
+            <div class="pill-group" id="pricePreset">
+              <button type="button" class="pill active" data-min="" data-max="">不限</button>
+              <button type="button" class="pill" data-min="" data-max="1000">1000萬↓</button>
+              <button type="button" class="pill" data-min="1000" data-max="1500">1000–1500</button>
+              <button type="button" class="pill" data-min="1500" data-max="2000">1500–2000</button>
+              <button type="button" class="pill" data-min="2000" data-max="3000">2000–3000</button>
+              <button type="button" class="pill" data-min="3000" data-max="">3000萬↑</button>
+            </div>
+            <div class="range-inputs">
+              <input id="pMin" type="number" min="0" step="50" placeholder="最低萬">
+              <span>～</span>
+              <input id="pMax" type="number" min="0" step="50" placeholder="最高萬">
+            </div>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <label class="f-label">單價（萬/坪）</label>
+          <div class="f-controls">
+            <div class="pill-group" id="unitPreset">
+              <button type="button" class="pill active" data-min="" data-max="">不限</button>
+              <button type="button" class="pill" data-min="" data-max="35">35萬↓</button>
+              <button type="button" class="pill" data-min="35" data-max="45">35–45</button>
+              <button type="button" class="pill" data-min="45" data-max="55">45–55</button>
+              <button type="button" class="pill" data-min="55" data-max="">55萬↑</button>
+            </div>
+            <div class="range-inputs">
+              <input id="uMin" type="number" min="0" step="1" placeholder="最低萬/坪">
+              <span>～</span>
+              <input id="uMax" type="number" min="0" step="1" placeholder="最高萬/坪">
+            </div>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <label class="f-label">
+            坪數範圍
+            <select id="areaMode" aria-label="坪數計算基準">
+              <option value="tp">總建坪</option>
+              <option value="mp">主建物</option>
+            </select>
+          </label>
+          <div class="f-controls">
+            <div class="pill-group" id="sizePreset">
+              <button type="button" class="pill active" data-min="" data-max="">不限</button>
+              <button type="button" class="pill" data-min="" data-max="20">20坪↓</button>
+              <button type="button" class="pill" data-min="20" data-max="35">20–35</button>
+              <button type="button" class="pill" data-min="35" data-max="50">35–50</button>
+              <button type="button" class="pill" data-min="50" data-max="70">50–70</button>
+              <button type="button" class="pill" data-min="70" data-max="">70坪↑</button>
+            </div>
+            <div class="range-inputs">
+              <input id="aMin" type="number" min="0" step="1" placeholder="最低坪">
+              <span>～</span>
+              <input id="aMax" type="number" min="0" step="1" placeholder="最高坪">
+            </div>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <label class="f-label">屋齡</label>
+          <div class="pill-group" id="ageGroup">
+            <button type="button" class="pill active" data-min="" data-max="">不限</button>
+            <button type="button" class="pill" data-min="0" data-max="5">5年內</button>
+            <button type="button" class="pill" data-min="5" data-max="10">5–10年</button>
+            <button type="button" class="pill" data-min="10" data-max="15">10–15年</button>
+            <button type="button" class="pill" data-min="15" data-max="20">15–20年</button>
+            <button type="button" class="pill" data-min="20" data-max="">20年以上</button>
+          </div>
+        </div>
+
+        <div class="f-row">
+          <label class="f-label">建物型態 <small>（可複選）</small></label>
+          <div class="pill-group" id="typeGroup">
+            <button type="button" class="pill active" data-val="">不限住宅</button>
+            <button type="button" class="pill" data-val="大樓">大樓</button>
+            <button type="button" class="pill" data-val="公寓">公寓</button>
+            <button type="button" class="pill" data-val="透天">透天</button>
+            <button type="button" class="pill" data-val="套房">套房</button>
+            <button type="button" class="pill" data-val="店辦">店面／辦公</button>
+            <button type="button" class="pill" data-val="車位">純車位</button>
+          </div>
+        </div>
+
+        <div class="f-row f-row-split">
+          <div class="f-sub">
+            <label class="f-label">車位</label>
+            <div class="pill-group" id="parkGroup">
+              <button type="button" class="pill active" data-val="">不限</button>
+              <button type="button" class="pill" data-val="1">含車位</button>
+              <button type="button" class="pill" data-val="0">不含車位</button>
+            </div>
+          </div>
+          <div class="f-sub">
+            <label class="f-label">樓層</label>
+            <div class="pill-group" id="floorGroup">
+              <button type="button" class="pill active" data-val="">不限</button>
+              <button type="button" class="pill" data-val="low">低樓層 (1–4F)</button>
+              <button type="button" class="pill" data-val="mid">中樓層 (5–11F)</button>
+              <button type="button" class="pill" data-val="high">高樓層 (12F+)</button>
+              <button type="button" class="pill" data-val="top">頂樓</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-bar">
+      <div class="results-count" id="resultCount">整理資料中…</div>
+      <div class="sort-wrap">
+        <label for="sortBy">排序</label>
+        <select id="sortBy">
+          <option value="p-asc">總價：低 → 高</option>
+          <option value="p-desc">總價：高 → 低</option>
+          <option value="u-asc">單價：低 → 高</option>
+          <option value="u-desc">單價：高 → 低</option>
+          <option value="tp-desc">總坪：大 → 小</option>
+          <option value="age-asc">屋齡：新 → 舊</option>
+          <option value="com-asc">社區名稱排序</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="resultsGrid" class="results-grid" aria-live="polite"></section>
+    <div id="loadMoreWrap" class="load-more-wrap" hidden>
+      <button type="button" id="loadMoreBtn" class="btn btn-outline">顯示更多物件</button>
+    </div>
+  </main>
+
+  <footer class="wrap page-footer">
+    <p>好好說｜三峽・北大買方篩選頁 · 在架物件彙整自 Foundi 房地，實價參考來自內政部公開資料，實際屋況與條件以最新謄本與現場為準。</p>
+  </footer>
+  <div id="toast" role="status" hidden></div>
+  <script src="search.js?v=20261222-search1"></script>
+</body>
+</html>
